@@ -1,0 +1,8 @@
+@"
+__pycache__/
+*.pyc
+.venv/
+venv/
+.scrapy/
+.DS_Store
+"@ | Set-Content .gitignore
