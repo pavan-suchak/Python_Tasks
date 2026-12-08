@@ -94,3 +94,11 @@ DOWNLOAD_SLOTS = {
         "delay": 0.1,
     }
 }
+
+DOWNLOADER_MIDDLEWARES = {
+    "scrapy.downloadermiddlewares.offsite.OffsiteMiddleware": None,
+}
+
+ITEM_PIPELINES = {"scrapy.pipelines.images.ImagesPipeline": 1}
+
+IMAGES_STORE = 'Downloaded_Images'
