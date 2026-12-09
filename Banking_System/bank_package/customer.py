@@ -8,6 +8,7 @@
 # maintain total amount of money that bank has
 # take loan from bank at 7% interest rate for a time periode and pay EMIs
 
+from .validation import validate_name, validate_password, validate_account_number, validate_years, validate_amount
 
 class Customer:
 
@@ -19,6 +20,15 @@ class Customer:
 
 
     def create_account(self, name, password):
+
+        if not validate_name(name):
+            print("Invalid Name")
+            return
+
+        if not validate_password(password):
+            print("Password Must Contain exact 4 Digits")
+            return
+
         account_number = self.account_count
 
         self.accounts[account_number] = {"name": name, "password": password, "account_balance": 0}
@@ -30,7 +40,11 @@ class Customer:
 
     def login_account(self, account_number, password):
 
-        account_number = int(account_number)
+        if not validate_account_number(str(account_number)):
+            print("Invalid Account Number")
+            return False
+
+        # account_number = int(account_number)
         
         if account_number in self.accounts:
             if self.accounts[account_number]["password"] == password:
@@ -49,13 +63,13 @@ class Customer:
         
         account = self.accounts[account_number]
 
-        print("----Aaccount Details----")
+        print("----Account Details----")
         print("Account Number: ", account_number)
-        print("Account Holder Name: ", self.accounts["name"])
-        print("Account Balance: ", self.accounts["account_balance"])
+        print("Account Holder Name: ", account["name"])
+        print("Account Balance: ", account["account_balance"])
 
         if "loan" in account:
-            print("Remaining Loan: ",account["loan"]["remaining"])
+            print("Remaining Loan: ",account["loan"]["remaining_amount"])
             print("Monthly EMI is: ", account["loan"]["emi"])
 
 
@@ -73,8 +87,8 @@ class Customer:
             print('Account not Found')
             return
 
-        if deposit_amount <= 0:
-            print("Amount must be greater than 0")
+        if not validate_amount(deposit_amount):
+            print("Invalid Deposit Amount")
             return
         
         self.accounts[account_number]["account_balance"] += deposit_amount
@@ -82,7 +96,7 @@ class Customer:
         self.transaction_history(account_number, "Deposit", deposit_amount)
 
         print("Amount deposited with ", deposit_amount  )
-        print("Current Balance: ", self.accounts[account_number]["balance"])
+        print("Current Balance: ", self.accounts[account_number]["account_balance"])
 
 
     def withdraw_money(self, account_number, withdraw_amount):
@@ -91,20 +105,22 @@ class Customer:
             print("Account Not Found")
             return
 
-        if withdraw_amount <= 0:
-            print("Withdraw Amount must be greater than 0")
+        if not validate_amount(withdraw_amount):
+            print("Invalid Withdrawal Amount")
             return
 
-        if withdraw_amount > self.accounts[account_number]["balance"]:
+        account = self.accounts[account_number]
+
+        if withdraw_amount > self.accounts[account_number]["account_balance"]:
             print("Insufficient balance")
             return
 
-        self.accounts[account_number]["balance"] -= withdraw_amount
+        self.accounts[account_number]["account_balance"] -= withdraw_amount
         self.total_money -= withdraw_amount
         self.transaction_history(account_number, "Withdrawal", withdraw_amount)
 
         print("Account Withdrawn Successfully")
-        print("Current Balance: ", self.accounts[account_number]["balance"])
+        print("Current Balance: ", self.accounts[account_number]["account_balance"])
 
     
     def transfer_money(self, sender_acc_number, receiver_acc_number, transfer_amount):
@@ -115,22 +131,24 @@ class Customer:
 
         if sender_acc_number == receiver_acc_number:
             print("You cannot transfer money to the Same Account ")
+            return
 
-        if transfer_amount <= 0:
-            print("Enter a Valid Amount")
+        if not validate_amount(transfer_amount):
+            print("Invalid Transfer Amount")
+            return
 
-        if transfer_amount > self.accounts[sender_acc_number]["balance"]:
+        if transfer_amount > self.accounts[sender_acc_number]["account_balance"]:
             print('Insufficient Balance')
             return
 
-        self.accounts[sender_acc_number]["balance"] -= transfer_amount
-        self.accounts[receiver_acc_number]["balance"] += transfer_amount
+        self.accounts[sender_acc_number]["account_balance"] -= transfer_amount
+        self.accounts[receiver_acc_number]["account_balance"] += transfer_amount
 
         self.transaction_history(sender_acc_number, "Money Sent", transfer_amount)
         self.transaction_history(receiver_acc_number, "Money Received ", transfer_amount)
 
         print("Money Transferred Successfully")
-        print("Current Balance: ", self.accounts[sender_acc_number]["balance"])
+        print("Current Balance: ", self.accounts[sender_acc_number]["account_balance"])
 
     
     def transaction_history(self, account_number, transaction_type, amount):
@@ -152,8 +170,8 @@ class Customer:
             return
 
         for record in self.transactions[account_number]:
-            print("Type: ", transaction_record["transaction_type"])
-            print("Amount: ", transaction_record["amount"])
+            print("Type: ", record["transaction_type"])
+            print("Amount: ", record["amount"])
 
 
     def take_loan(self, account_number, loan_amount, years):
@@ -161,13 +179,15 @@ class Customer:
             print('Account Not Found')
             return
 
-        if loan_amount <=0:
-            print("EnteR Valid Loan Amount")
+        if not validate_amount(loan_amount):
+            print("Invalid Loan Amount Amount")
             return
 
-        if years <= 0:
-            print("Enter Valid Time Period")
+        if not validate_years(years):
+            print("Invalid Loan Period")
+            return
 
+        years = int(years)
         account = self.accounts[account_number]
 
         if "loan" in account and self.accounts[account_number]["loan"]["remaining_amount"] > 0: 
@@ -175,7 +195,7 @@ class Customer:
             return
 
         interest = (loan_amount * 7 * years) / 100
-        total_amount = amount + interest
+        total_amount = loan_amount + interest
         months = years * 12
         emi = round(total_amount / months, 2)
         account["loan"] = {
@@ -184,7 +204,7 @@ class Customer:
             "months": months
         }
 
-        account["balance"] += loan_amount
+        account["account_balance"] += loan_amount
         self.total_money += loan_amount
         self.transaction_history(account_number, "Loan Received", loan_amount)
 
@@ -204,21 +224,20 @@ class Customer:
             print("Account Not Found")
             return
         
-        account = self.accouts[account_number]
+        account = self.accounts[account_number]
 
         if "loan" not in account or account["loan"]["remaining_amount"] <= 0:
-            print("You have no any active laon")
+            print("You have no any active loan")
             return
 
         loan = account['loan']
+        emi = min(loan["emi"], loan["remaining_amount"])
 
-        emi = min(loan["emi"], loan["remaining"])
-
-        if account["balance"] <= emi:
+        if account["account_balance"] < emi:
             print("Insufficient Balance, You cannot pay EMI")
             return
 
-        account["balance"] -= emi
+        account["account_balance"] -= emi
         loan["remaining_amount"] = round(loan["remaining_amount"] - emi, 2)
         loan["months"] -= 1
 
@@ -231,9 +250,9 @@ class Customer:
         print("Remaining Loan is: ", loan["remaining_amount"])
         print("Remaining Months: ", loan["months"])
 
-        if loan["remaining" <= 0]:
-            loan["remaining"] = 0
-            losn["months"] = 0
+        if loan["remaining_amount"] <= 0:
+            loan["remaining_amount"] = 0
+            loan["months"] = 0
             print("Your loan is Completely Paid")
 
 
@@ -245,11 +264,11 @@ class Customer:
 
         account = self.accounts[account_number]
 
-        if "loan" in account and account["loan"]["remaining"] > 0:
+        if "loan" in account and account["loan"]["remaining_amount"] > 0:
             print("Please Pay the Remaining EMIs first to close the Account")
             return
         
-        balance = self.accounts[account_number]["balance"]
+        balance = account["account_balance"]
         self.total_money -= balance
 
         del self.accounts[account_number]
@@ -257,23 +276,3 @@ class Customer:
 
         print('Account Closed Successfully')
         print("Account Balance Returned to the Account Holder ", balance)
-
-
-class Admin():
-
-    def __init__(self, customer):
-        self.customer = customer
-
-    def display_all_accounts(self):
-        if not self.accounts:
-            print("No any Accounts Available")
-            return
-
-        print('----All Bank Accounts----')
-        for account_number, account in self.all_accounts.items():
-            print("Account Holder Name: ", account["name"])
-            print("Account Number: ", account_number)
-            print("Balance: ", account["balance"])        
-
-    def display_total_bank_money(self):
-        print("Total Bank Money: ", self.bank.total_money)
