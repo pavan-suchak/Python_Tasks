@@ -17,6 +17,7 @@ class Customer:
         self.transactions = {}
         self.account_count = 10000001
         self.total_money = 0
+        self.loan_count = 1001
 
 
     def create_account(self, name, password):
@@ -69,6 +70,8 @@ class Customer:
         print("Account Balance: ", account["account_balance"])
 
         if "loan" in account:
+            print("Loan ID: ", account["loan"]["loan_id"])
+            print("Loan Amount: ", account["loan"]["loan_amount"])
             print("Remaining Loan: ",account["loan"]["remaining_amount"])
             print("Monthly EMI is: ", account["loan"]["emi"])
 
@@ -122,10 +125,11 @@ class Customer:
         print("Amount Withdrawn Successfully")
         print("Current Balance: ", self.accounts[account_number]["account_balance"])
 
-    
+        
     def transfer_money(self, sender_acc_number, receiver_acc_number, transfer_amount):
 
         if sender_acc_number not in self.accounts or receiver_acc_number not in self.accounts:
+            
             print("Invalid Account Number")
             return
 
@@ -198,7 +202,13 @@ class Customer:
         total_amount = loan_amount + interest
         months = years * 12
         emi = round(total_amount / months, 2)
+
+        loan_id = self.loan_count
+        self.loan_count += 1
+
         account["loan"] = {
+            "loan_id": loan_id,
+            "loan_amount": loan_amount,
             "remaining_amount": round(total_amount, 2),
             "emi": emi,
             "months": months
@@ -209,6 +219,7 @@ class Customer:
         self.transaction_history(account_number, "Loan Received", loan_amount)
 
         print("Loan Approved By Bank")
+        print("Loan ID: ", loan_id)
         print("Loan Amount: ", loan_amount)
         print("Interest Rate is 7% per year")
         print("Total Interest: ", interest)

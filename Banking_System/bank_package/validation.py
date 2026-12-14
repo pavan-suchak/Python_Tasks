@@ -8,7 +8,7 @@ def validate_name(name):
     for i, char in enumerate(name):
         if not char.isalpha():
             if char not in " -'":
-                return Flase
+                return False
 
             if i == 0 or i == len(name) - 1:
                 return False
