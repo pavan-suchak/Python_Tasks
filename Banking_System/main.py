@@ -1,5 +1,6 @@
 from bank_package.customer import Customer
 from bank_package.admin import Admin
+from bank_package.validation import validate_name, validate_password, validate_account_number, validate_amount, validate_years
 
 customer = Customer()
 admin  = Admin(customer)
@@ -13,15 +14,67 @@ while True:
 
     if choice == "1":
 
-        name = input("Enter Your Full Name: ").strip()
-        password = input("Careate 4 digit Password: ")
+        while True:
+
+            name = input("Enter Your Full Name: ").strip()
+            if validate_name(name):
+                break
+
+            # print("Name Cannot be empty")
+            print("Invalid Name! Only Alphabets characters are allowed")
+
+        while True:
+
+            password = input("Create 8 digit Password with Mix characters: ")
+            if validate_password(password):
+                break
+            
+            print("Password must contain atleast 8 characters with uppercase, lowercase, digit and special character without space")
 
         customer.create_account(name, password)
 
     elif choice == "2":
 
-        account_number = int(input("Enter Account Number: "))
-        password = input("Enter Password: ")
+        while True:
+
+            account_number = input("Enter Account Number: ").strip()
+
+            if not validate_account_number(account_number):
+                print("Account number must contain exactly 8 digits")
+                continue
+
+            account_number = int(account_number)
+
+            if account_number not in customer.accounts:
+                print("No account Found with this Account Number")
+                continue
+
+            break
+
+            # try:
+            #     account_number = input("Enter Account Number: ")
+
+            #     if validate_account_number(account_number):
+            #         break
+
+            #     print("Account number must contain exactly 8 digits")
+
+            #     if account_number not in customer.accounts[account_number]:
+            #         print("No account Found with this Account Number")
+            #         break
+                
+            # except ValueError:
+            #     print("Please Enter Valid Account Number")
+
+        while True:
+
+            password = input("Enter Password: ")
+
+            if validate_password(password):
+                break
+            
+            # print("Password must contain atleast 8 characters with uppercase, lowercase, digit and special character")
+            print("Invalid Password")
 
         if customer.login_account(account_number, password):
 
@@ -38,16 +91,82 @@ while True:
                     customer.check_balance(account_number)
 
                 elif customer_choice == "3":
-                    deposit_amount = float(input("Enter Amount to Deposit: "))
+
+                    while True:
+                        try:
+                            deposit_amount = float(input("Enter Amount to Deposit: "))
+
+                            if validate_amount(deposit_amount):
+                                break
+
+                            print("Amount must be greater than zero")
+
+                        except ValueError:
+                            print("Please Enter a valid amount")
+
                     customer.deposit_money(account_number, deposit_amount)
 
                 elif customer_choice == "4":
-                    withdraw_amount = float(input("Enter Amount to Withdraw: "))
+
+                    while True:
+
+                        try:
+                            withdraw_amount = float(input("Enter Amount to Withdraw: "))
+                            
+                            if validate_amount(withdraw_amount):
+                                break
+
+                            print("Amount must be greater than zero")
+
+                        except ValueError:
+                            print("Please Enter a valid Amount")
+                    
                     customer.withdraw_money(account_number, withdraw_amount)
 
                 elif customer_choice == "5":
-                    receiver_acc_number = int(input("Enter Receiver's Account No: "))
-                    transfer_amount = float(input("Enter Transfer Amount: "))
+
+                    while True:
+
+                        receiver_acc_number = input("Enter Receiver's Account No: ")
+
+                        if not validate_account_number(receiver_acc_number):
+                            print("Account number must contain exactly 8 digits")
+                            continue
+
+                        receiver_acc_number = int(receiver_acc_number)
+
+                        if receiver_acc_number not in customer.accounts:
+                            print("Receiver's Account not exist")
+                            continue
+
+                        if receiver_acc_number == account_number:
+                            print("You cannot transfer money to the Same Account ")
+                            continue
+
+                        break
+
+                        # if validate_account_number(receiver_acc_number):
+                        #     receiver_acc_number = int(account_number)
+                        #     break
+
+                        # if sender_acc_number == receiver_acc_number:
+                        #     print("You cannot transfer money to the Same Account ")
+                        #     return
+                    
+                        # print("Account number must contain exactly 8 digits")
+                        
+                    while True:
+
+                        try:
+                            transfer_amount = float(input("Enter Transfer Amount: "))
+
+                            if validate_amount(transfer_amount):
+                                break
+
+                            print("Amount must be greater than zero")
+
+                        except ValueError:
+                            print("Please enter a valid amount")
 
                     customer.transfer_money(account_number, receiver_acc_number, transfer_amount)
 
@@ -55,8 +174,46 @@ while True:
                     customer.show_transaction_history(account_number)
 
                 elif customer_choice == "7":
-                    loan_amount = float(input("Enter Loan Amount: "))
-                    years = input("Enter Loan Period in Years: ")
+
+                    account = customer.accounts[account_number]
+
+                    if "loan" in account and account["loan"]["remaining_amount"] > 0: 
+                        print("You already have active bank loan")
+                        continue
+
+                    while True:
+
+                        try:
+                            loan_amount = float(input("Enter Loan Amount: "))
+
+                            if loan_amount > 2000000:
+                                print("You can take maximum loan of 200000 from bank")
+                                continue
+
+                            if validate_amount(loan_amount):
+                                break
+
+                            print("Loan amount must be greater than zero")
+
+                        except ValueError:
+                            print("Please Enter a valid amount")
+
+                    while True:
+                        
+                        try:
+                            years = input("Enter Loan Period in Years: ")
+
+                            if int(years) > 20:
+                                print("You can take loan for maximum 20 years from the bank")
+                                continue
+
+                            if validate_years(years):
+                                break
+
+                            print("Loan Period must be greater than zero years")
+
+                        except ValueError:
+                            print("Please enter a valid Year")
 
                     customer.take_loan(account_number, loan_amount, years)
 
@@ -64,11 +221,21 @@ while True:
                     customer.pay_emi(account_number)
 
                 elif customer_choice == "9":
-                    confirmation = input("Are you sure to Close Bank Account (yes/no): ")
+                    
+                    while True:
 
-                    if confirmation.lower() == "yes":
+                        confirmation = input("Are you sure to Close Bank Account (yes/no): ").lower()
+
+                        if confirmation.lower() in ["yes", "no"]:
+                            break
+
+                        print("Please Enter yes or no")
+
+                    if confirmation == 'yes':
                         customer.close_account(account_number)
-                        break
+
+                        if account_number not in customer.accounts:
+                            break
 
                 elif customer_choice == "10":
                     print("Account Logged Out Successfully")
@@ -79,8 +246,23 @@ while True:
 
     elif choice == "3":
 
-        admin_id = input("Enter Admin ID: ")
-        admin_password = input("Enter Admin Password: ")
+        while True:
+
+            admin_id = input("Enter Admin ID: ")
+
+            if admin_id == "admin123":
+                break
+
+            print("Invalid Admin ID")
+
+        while True:
+
+            admin_password = input("Enter Admin Password: ")
+            
+            if admin_password == "1357":
+                break
+
+            print("Invalid Admin Password")
 
         if admin_id == "admin123" and admin_password == "1357":
             print("Admin Login Successful")
@@ -97,7 +279,7 @@ while True:
                     admin.display_total_bank_money()
 
                 elif admin_choice == "3":
-                    print("Account Loged Out Successfully")
+                    print("Account Logged Out Successfully")
                     break
 
                 else:
@@ -108,3 +290,6 @@ while True:
 
     elif choice == "4":
         break
+
+    else:
+        print("Invalid Choice")

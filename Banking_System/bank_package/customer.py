@@ -26,7 +26,7 @@ class Customer:
             return
 
         if not validate_password(password):
-            print("Password Must Contain exact 4 Digits")
+            print("Password Must Contain atleast 8 characters with mix characters")
             return
 
         account_number = self.account_count
@@ -51,7 +51,7 @@ class Customer:
                 print("Account Login Successful")
                 return True
             
-        print("Invalid Account Number or Password")
+        print("Invalid Password")
         return False
 
 
@@ -119,7 +119,7 @@ class Customer:
         self.total_money -= withdraw_amount
         self.transaction_history(account_number, "Withdrawal", withdraw_amount)
 
-        print("Account Withdrawn Successfully")
+        print("Amount Withdrawn Successfully")
         print("Current Balance: ", self.accounts[account_number]["account_balance"])
 
     
